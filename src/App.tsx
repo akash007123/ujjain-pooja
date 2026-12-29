@@ -27,6 +27,7 @@ import { LongDistanceCabPage } from './pages/Taxi/LongDistanceCabPage';
 import { ContactPage } from './pages/Contact/ContactPage';
 import { FaqsPage } from './pages/FAQs/FaqsPage';
 import { LegalPage } from './pages/Legal/LegalPage';
+import { NewsletterUnsubscribePage } from './pages/Newsletter/NewsletterUnsubscribePage';
 import { NotFoundPage } from './pages/NotFound/NotFoundPage';
 
 // Auth Pages
@@ -83,6 +84,7 @@ import { AdminKundliDetailPage } from './pages/Admin/AdminKundliDetailPage';
 import { AdminKundliSettingsPage } from './pages/Admin/AdminKundliSettingsPage';
 import { AdminLocalTaxiBookingsPage } from './pages/Admin/AdminLocalTaxiBookingsPage';
 import { AdminLongDistanceCabBookingsPage } from './pages/Admin/AdminLongDistanceCabBookingsPage';
+import { AdminNewsletterSubscribersPage } from './pages/Admin/AdminNewsletterSubscribersPage';
 
 export default function App() {
   return (
@@ -128,6 +130,8 @@ export default function App() {
               <Route path="/terms-and-conditions" element={<LegalPage type="terms" />} />
               <Route path="/cancellation-refund-policy" element={<LegalPage type="cancellation" />} />
               <Route path="/booking-policy" element={<LegalPage type="booking" />} />
+              <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
+              <Route path="/newsletter/unsubscribe/:token" element={<NewsletterUnsubscribePage />} />
 
               {/* Authenticated Booking Route (redirects logged-out users to /login?redirect=...) */}
               <Route element={<UserProtectedRoute />}>
@@ -205,6 +209,7 @@ export default function App() {
                 <Route path="kundli/:id" element={<AdminKundliDetailPage />} />
                 <Route path="taxi-bookings" element={<AdminLocalTaxiBookingsPage />} />
                 <Route path="cab-bookings" element={<AdminLongDistanceCabBookingsPage />} />
+                <Route path="newsletter" element={<AdminNewsletterSubscribersPage />} />
                 <Route path="calendar" element={<AdminCalendarPage />} />
                 <Route path="payments" element={<AdminPaymentsPage />} />
                 <Route path="notifications" element={<AdminNotificationsPage />} />

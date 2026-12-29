@@ -1,125 +1,188 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, MessageCircle, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Car,
+  ChevronDown,
+  Compass,
+  Menu,
+  MessageCircle,
+  Route,
+  User,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { POPULAR_PUJAS } from '../../data/pujas';
+import { ALL_PUJAS, POPULAR_PUJAS } from '../../data/pujas';
+import { LOCAL_TAXI_LIST } from '../../data/travelContent';
 import { SITE_CONFIG } from '../../data/images';
 import { buildWhatsAppLink } from '../../utils/format';
 import { useUserAuth } from '../../auth/UserAuthContext';
 
+type DesktopMenuKey = 'pujas' | 'services' | 'explore' | null;
+type MobileSectionKey = 'pujas' | 'services' | 'explore' | null;
+
+const EXPLORE_LINKS = [
+  { label: 'About Us', to: '/about', description: 'Our heritage and Vedic pandit lineage' },
+  { label: 'Gallery', to: '/gallery', description: 'Ceremonies, ghats, and temple moments' },
+  { label: 'Knowledge Blog', to: '/blog', description: 'Guides on rituals, doshas, and muhurat' },
+  { label: 'Testimonials', to: '/testimonials', description: 'Experiences shared by devotee families' },
+  { label: 'FAQs', to: '/faqs', description: 'Answers to common booking questions' },
+] as const;
+
 export function Header() {
   const { isAuthenticated: isUserSignedIn } = useUserAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [pujasOpen, setPujasOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<DesktopMenuKey>(null);
+  const [mobileSection, setMobileSection] = useState<MobileSectionKey>('services');
   const [scrolled, setScrolled] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const location = useLocation();
 
+  const pujasActive =
+    location.pathname.startsWith('/pujas') ||
+    location.pathname.startsWith('/puja/') ||
+    location.pathname.startsWith('/puja-categories');
+  const servicesActive =
+    location.pathname.startsWith('/kundli-making') ||
+    location.pathname.startsWith('/taxi-booking') ||
+    location.pathname.startsWith('/cab-booking');
+  const exploreActive =
+    location.pathname === '/about' ||
+    location.pathname.startsWith('/gallery') ||
+    location.pathname.startsWith('/blog') ||
+    location.pathname === '/testimonials' ||
+    location.pathname === '/faqs';
+
+  // Close menus automatically on navigation
   useEffect(() => {
     setMobileOpen(false);
-    setPujasOpen(false);
-  }, [location.pathname]);
+    setOpenMenu(null);
+  }, [location.pathname, location.search]);
 
+  // Smooth scroll elevation transition
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Lock background scrolling when mobile menu is open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
+  // Close dropdowns on outside click or Escape key
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setPujasOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
       }
     };
-    const onKey = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setPujasOpen(false);
+        setOpenMenu(null);
         setMobileOpen(false);
       }
     };
     document.addEventListener('mousedown', onClickOutside);
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('mousedown', onClickOutside);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKeyDown);
     };
   }, []);
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm font-medium whitespace-nowrap shrink-0 transition-colors py-1 border-b-2 ${
+  const topLinkClass = (isActive: boolean) =>
+    `relative inline-flex items-center gap-1 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+      isActive ? 'text-[#701F27]' : 'text-[#35251D] hover:text-[#E87516]'
+    } after:content-[''] after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-[2px] after:rounded-full after:transition-transform after:duration-200 ${
       isActive
-        ? 'text-[#701F27] border-[#E87516]'
-        : 'text-[#35251D] border-transparent hover:text-[#E87516]'
+        ? 'after:bg-[#E87516] after:scale-x-100'
+        : 'after:bg-[#E87516] after:scale-x-0 hover:after:scale-x-100'
     }`;
 
   const whatsappUrl = buildWhatsAppLink(
-    'Namaste, I would like information about booking a traditional puja in Ujjain.'
+    'Namaste, I would like information about booking a traditional puja or travel service in Ujjain.'
   );
+
+  const toggleMenu = (key: Exclude<DesktopMenuKey, null>) => {
+    setOpenMenu((prev) => (prev === key ? null : key));
+  };
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-shadow duration-200 ${
+      className={`sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-200 ${
         scrolled
-          ? 'bg-[#FFF9F0]/96 backdrop-blur-md shadow-sm border-b border-[#E8D9C3]'
-          : 'bg-[#FFF9F0] border-b border-[#E8D9C3]/80'
+          ? 'bg-[#FFF9F0]/95 backdrop-blur-md border-[#E8D9C3] shadow-[0_8px_28px_-14px_rgba(53,37,29,0.24)]'
+          : 'bg-[#FFF9F0] border-[#E8D9C3]/70'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6 lg:gap-8">
         {/* Zone 1: Single clean display wordmark */}
         <Link
           to="/"
-          className="font-display text-2xl font-bold tracking-tight text-[#701F27] whitespace-nowrap shrink-0 hover:text-[#54151B] transition-colors"
+          className="font-display text-[22px] sm:text-2xl font-bold tracking-tight text-[#701F27] whitespace-nowrap shrink-0 hover:text-[#54151B] transition-colors"
         >
           {SITE_CONFIG.brandName}
         </Link>
 
-        {/* Zone 2: Concise single-line desktop navigation */}
+        {/* Zone 2: Spacious, calm 5-item primary navigation with structured dropdowns */}
         <nav
+          ref={navRef}
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-3.5 xl:gap-5"
+          className="hidden lg:flex items-center gap-6 xl:gap-8"
         >
-          <NavLink to="/" end className={navLinkClass}>
+          <NavLink to="/" end className={({ isActive }) => topLinkClass(isActive)}>
             Home
           </NavLink>
 
-          <div className="relative" ref={dropdownRef}>
+          {/* Pujas Dropdown */}
+          <div className="relative">
             <button
               type="button"
-              onClick={() => setPujasOpen((v) => !v)}
-              aria-expanded={pujasOpen}
+              onClick={() => toggleMenu('pujas')}
+              aria-expanded={openMenu === 'pujas'}
               aria-haspopup="menu"
-              className="inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent text-[#35251D] hover:text-[#E87516] transition-colors cursor-pointer"
+              className={topLinkClass(pujasActive || openMenu === 'pujas')}
             >
               Pujas
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-150 ${
-                  pujasOpen ? 'rotate-180 text-[#E87516]' : ''
+                  openMenu === 'pujas' ? 'rotate-180 text-[#E87516]' : 'text-[#665045]'
                 }`}
                 aria-hidden="true"
               />
             </button>
 
             <AnimatePresence>
-              {pujasOpen && (
+              {openMenu === 'pujas' && (
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.16 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                   role="menu"
-                  className="absolute left-0 top-full mt-2 w-72 bg-white border border-[#E8D9C3] rounded-xl shadow-xl py-2.5 z-50"
+                  aria-label="Pujas menu"
+                  className="absolute left-0 top-full mt-3 w-[310px] bg-white border border-[#E8D9C3] rounded-2xl shadow-[0_18px_40px_-16px_rgba(53,37,29,0.28)] overflow-hidden z-50"
                 >
-                  <div className="px-4 pb-2 mb-1 border-b border-[#E8D9C3]/80 flex items-center justify-between">
+                  <div className="px-4 py-3 bg-[#FAF4E9] border-b border-[#E8D9C3]/80 flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#701F27]">Popular Pujas</span>
                     <Link
                       to="/pujas"
-                      className="text-xs font-medium text-[#E87516] hover:underline whitespace-nowrap"
+                      role="menuitem"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#E87516] hover:underline whitespace-nowrap"
                     >
-                      View all
+                      All {ALL_PUJAS.length} pujas
+                      <ArrowRight className="w-3 h-3" aria-hidden="true" />
                     </Link>
                   </div>
-                  <div className="py-1">
+                  <div className="py-1.5 max-h-[320px] overflow-y-auto">
                     {POPULAR_PUJAS.map((puja) => (
                       <Link
                         key={puja.slug}
@@ -131,47 +194,196 @@ export function Header() {
                       </Link>
                     ))}
                   </div>
+                  <div className="px-4 py-2.5 border-t border-[#E8D9C3]/80 bg-[#FFFDF9] flex items-center justify-between text-xs">
+                    <Link
+                      to="/puja-categories"
+                      role="menuitem"
+                      className="font-semibold text-[#701F27] hover:text-[#E87516] transition-colors"
+                    >
+                      Browse by Category →
+                    </Link>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          <NavLink to="/puja-categories" className={navLinkClass}>
-            Categories
-          </NavLink>
-          <NavLink to="/kundli-making" className={navLinkClass}>
-            Kundli Making
-          </NavLink>
-          <NavLink to="/taxi-booking" className={navLinkClass}>
-            Taxi &amp; Cab
-          </NavLink>
-          <NavLink to="/gallery" className={navLinkClass}>
-            Gallery
-          </NavLink>
-          <NavLink to="/blog" className={navLinkClass}>
-            Blog
-          </NavLink>
-          <NavLink to="/about" className={navLinkClass}>
-            About
-          </NavLink>
-          <NavLink to="/contact" className={navLinkClass}>
+          {/* Services Dropdown (Kundli + Local Taxi + Long-Distance Cab) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => toggleMenu('services')}
+              aria-expanded={openMenu === 'services'}
+              aria-haspopup="menu"
+              className={topLinkClass(servicesActive || openMenu === 'services')}
+            >
+              Services
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-150 ${
+                  openMenu === 'services' ? 'rotate-180 text-[#E87516]' : 'text-[#665045]'
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            <AnimatePresence>
+              {openMenu === 'services' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  role="menu"
+                  aria-label="Services menu"
+                  className="absolute left-0 top-full mt-3 w-[340px] bg-white border border-[#E8D9C3] rounded-2xl shadow-[0_18px_40px_-16px_rgba(53,37,29,0.28)] overflow-hidden z-50"
+                >
+                  <div className="p-2 space-y-1">
+                    <Link
+                      to="/kundli-making"
+                      role="menuitem"
+                      className="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-[#FFF9F0] transition-colors group"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-[#FBF2E4] border border-[#E8D9C3] flex items-center justify-center shrink-0 mt-0.5">
+                        <Compass className="w-4 h-4 text-[#701F27]" aria-hidden="true" />
+                      </span>
+                      <span>
+                        <span className="block text-sm font-semibold text-[#35251D] group-hover:text-[#701F27]">
+                          Kundli Making
+                        </span>
+                        <span className="block text-xs text-[#665045] mt-0.5">
+                          Personalized Vedic Janam Kundli report
+                        </span>
+                      </span>
+                    </Link>
+
+                    <Link
+                      to="/taxi-booking"
+                      role="menuitem"
+                      className="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-[#FFF9F0] transition-colors group"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-[#FBF2E4] border border-[#E8D9C3] flex items-center justify-center shrink-0 mt-0.5">
+                        <Car className="w-4 h-4 text-[#701F27]" aria-hidden="true" />
+                      </span>
+                      <span>
+                        <span className="block text-sm font-semibold text-[#35251D] group-hover:text-[#701F27]">
+                          Taxi &amp; Cab Booking
+                        </span>
+                        <span className="block text-xs text-[#665045] mt-0.5">
+                          Local temple darshan &amp; sightseeing tours
+                        </span>
+                      </span>
+                    </Link>
+
+                    <Link
+                      to="/cab-booking"
+                      role="menuitem"
+                      className="flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-[#FFF9F0] transition-colors group"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-[#FBF2E4] border border-[#E8D9C3] flex items-center justify-center shrink-0 mt-0.5">
+                        <Route className="w-4 h-4 text-[#E87516]" aria-hidden="true" />
+                      </span>
+                      <span>
+                        <span className="block text-sm font-semibold text-[#35251D] group-hover:text-[#701F27]">
+                          Long-Distance Cab
+                        </span>
+                        <span className="block text-xs text-[#665045] mt-0.5">
+                          Intercity transfers across Ujjain, Indore &amp; more
+                        </span>
+                      </span>
+                    </Link>
+                  </div>
+
+                  <div className="px-4 py-3 bg-[#FAF4E9] border-t border-[#E8D9C3]/80">
+                    <p className="text-[11px] font-semibold text-[#701F27] mb-2">
+                      Local Darshan Circuits
+                    </p>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                      {LOCAL_TAXI_LIST.map((dest) => (
+                        <Link
+                          key={dest.serviceType}
+                          to={dest.route}
+                          role="menuitem"
+                          className="text-xs text-[#4F3B31] hover:text-[#E87516] transition-colors whitespace-nowrap truncate"
+                        >
+                          {dest.shortTitle}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Explore Dropdown (About, Gallery, Blog, Testimonials, FAQs) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => toggleMenu('explore')}
+              aria-expanded={openMenu === 'explore'}
+              aria-haspopup="menu"
+              className={topLinkClass(exploreActive || openMenu === 'explore')}
+            >
+              Explore
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-150 ${
+                  openMenu === 'explore' ? 'rotate-180 text-[#E87516]' : 'text-[#665045]'
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            <AnimatePresence>
+              {openMenu === 'explore' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  role="menu"
+                  aria-label="Explore menu"
+                  className="absolute right-0 top-full mt-3 w-72 bg-white border border-[#E8D9C3] rounded-2xl shadow-[0_18px_40px_-16px_rgba(53,37,29,0.28)] p-2 z-50"
+                >
+                  {EXPLORE_LINKS.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      role="menuitem"
+                      className="block px-3.5 py-2.5 rounded-xl hover:bg-[#FFF9F0] transition-colors group"
+                    >
+                      <span className="block text-sm font-semibold text-[#35251D] group-hover:text-[#701F27]">
+                        {item.label}
+                      </span>
+                      <span className="block text-xs text-[#665045] mt-0.5">
+                        {item.description}
+                      </span>
+                    </Link>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <NavLink to="/contact" className={({ isActive }) => topLinkClass(isActive)}>
             Contact
           </NavLink>
         </nav>
 
         {/* Zone 3: Auth link + Primary CTA (+ mobile hamburger) */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <Link
             to={isUserSignedIn ? '/user/dashboard' : '/login'}
-            className="hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-lg border border-[#E8D9C3] bg-white hover:bg-[#FBF2E4] text-[#701F27] text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-[#701F27] hover:bg-[#FBF2E4] text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
           >
+            <User className="w-4 h-4" aria-hidden="true" />
             {isUserSignedIn ? 'Dashboard' : 'Login'}
           </Link>
           <Link
             to="/book-puja"
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm"
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm"
           >
             Book Puja
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
 
           <button
@@ -179,14 +391,15 @@ export function Header() {
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#E8D9C3] bg-white text-[#35251D] hover:text-[#701F27] cursor-pointer"
+            aria-controls="mobile-nav-drawer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#E8D9C3] bg-white text-[#35251D] hover:text-[#701F27] hover:bg-[#FBF2E4] transition-colors cursor-pointer"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Responsive Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -194,98 +407,229 @@ export function Header() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-black/45 z-[70] lg:hidden"
+              className="fixed inset-0 bg-[#1F120C]/55 backdrop-blur-[2px] z-[70] lg:hidden"
               aria-hidden="true"
             />
             <motion.aside
+              id="mobile-nav-drawer"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              role="dialog"
+              aria-modal="true"
               aria-label="Mobile navigation drawer"
               className="fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-[#FFF9F0] z-[80] shadow-2xl flex flex-col lg:hidden overflow-y-auto"
             >
-              <div className="h-16 px-5 border-b border-[#E8D9C3] flex items-center justify-between shrink-0">
-                <span className="font-display text-xl font-bold text-[#701F27]">
+              <div className="h-16 px-5 border-b border-[#E8D9C3] flex items-center justify-between shrink-0 sticky top-0 bg-[#FFF9F0] z-10">
+                <Link
+                  to="/"
+                  className="font-display text-xl font-bold text-[#701F27]"
+                >
                   {SITE_CONFIG.brandName}
-                </span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close navigation menu"
-                  className="w-10 h-10 rounded-lg flex items-center justify-center text-[#35251D] hover:bg-[#FBF2E4] cursor-pointer"
+                  className="w-11 h-11 rounded-lg flex items-center justify-center text-[#35251D] hover:bg-[#FBF2E4] transition-colors cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="p-5 flex-1 space-y-1">
-                {[
-                  { label: 'Home', to: '/' },
-                  { label: 'All Pujas', to: '/pujas' },
-                  { label: 'Puja Categories', to: '/puja-categories' },
-                  { label: 'Kundli Making', to: '/kundli-making' },
-                  { label: 'Taxi & Cab Booking', to: '/taxi-booking' },
-                  { label: 'Long-Distance Cab', to: '/cab-booking' },
-                  { label: 'About Us', to: '/about' },
-                  { label: 'Gallery', to: '/gallery' },
-                  { label: 'Testimonials', to: '/testimonials' },
-                  { label: 'Blog', to: '/blog' },
-                  { label: 'FAQs', to: '/faqs' },
-                  { label: 'Contact Us', to: '/contact' },
-                ].map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.to === '/'}
-                    className={({ isActive }) =>
-                      `block px-3.5 py-2.5 rounded-lg text-[15px] font-medium transition-colors ${
-                        isActive
-                          ? 'bg-[#701F27] text-white'
-                          : 'text-[#35251D] hover:bg-[#FBF2E4]'
-                      }`
-                    }
-                  >
-                    {link.label}
-                  </NavLink>
-                ))}
+              <div className="p-4 flex-1 space-y-1.5">
+                <NavLink
+                  to="/"
+                  end
+                  className={({ isActive }) =>
+                    `flex items-center min-h-[44px] px-3.5 rounded-lg text-[15px] font-medium transition-colors ${
+                      isActive ? 'bg-[#701F27] text-white' : 'text-[#35251D] hover:bg-[#FBF2E4]'
+                    }`
+                  }
+                >
+                  Home
+                </NavLink>
 
-                <div className="pt-5 mt-5 border-t border-[#E8D9C3]">
-                  <p className="px-3.5 text-xs font-semibold text-[#701F27] mb-2">
-                    Popular Pujas
-                  </p>
-                  <div className="space-y-1">
-                    {POPULAR_PUJAS.slice(0, 5).map((puja) => (
-                      <Link
-                        key={puja.slug}
-                        to={`/pujas/${puja.slug}`}
-                        className="block px-3.5 py-1.5 text-sm text-[#665045] hover:text-[#E87516]"
+                {/* Mobile Accordion: Pujas */}
+                <div className="border-y border-[#E8D9C3]/70 py-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileSection((s) => (s === 'pujas' ? null : 'pujas'))}
+                    aria-expanded={mobileSection === 'pujas'}
+                    className="w-full flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-[15px] font-medium text-[#35251D] hover:bg-[#FBF2E4] transition-colors cursor-pointer"
+                  >
+                    <span>Pujas</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#665045] transition-transform ${
+                        mobileSection === 'pujas' ? 'rotate-180 text-[#E87516]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {mobileSection === 'pujas' && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="overflow-hidden pl-3 pr-1 pb-2 space-y-0.5"
                       >
-                        {puja.name}
-                      </Link>
-                    ))}
-                  </div>
+                        <Link
+                          to="/pujas"
+                          className="flex items-center min-h-[40px] px-3 rounded-lg text-sm font-semibold text-[#701F27] hover:bg-[#FBF2E4]"
+                        >
+                          All {ALL_PUJAS.length} Pujas
+                        </Link>
+                        <Link
+                          to="/puja-categories"
+                          className="flex items-center min-h-[40px] px-3 rounded-lg text-sm text-[#4F3B31] hover:bg-[#FBF2E4]"
+                        >
+                          Puja Categories
+                        </Link>
+                        {POPULAR_PUJAS.slice(0, 5).map((puja) => (
+                          <Link
+                            key={puja.slug}
+                            to={`/pujas/${puja.slug}`}
+                            className="flex items-center min-h-[38px] px-3 rounded-lg text-sm text-[#665045] hover:text-[#701F27] hover:bg-[#FBF2E4]"
+                          >
+                            {puja.name}
+                          </Link>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
+
+                {/* Mobile Accordion: Services & Travel */}
+                <div className="border-b border-[#E8D9C3]/70 pb-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileSection((s) => (s === 'services' ? null : 'services'))}
+                    aria-expanded={mobileSection === 'services'}
+                    className="w-full flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-[15px] font-medium text-[#35251D] hover:bg-[#FBF2E4] transition-colors cursor-pointer"
+                  >
+                    <span>Services &amp; Travel</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#665045] transition-transform ${
+                        mobileSection === 'services' ? 'rotate-180 text-[#E87516]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {mobileSection === 'services' && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="overflow-hidden pl-3 pr-1 pb-2 space-y-0.5"
+                      >
+                        <Link
+                          to="/kundli-making"
+                          className="flex items-center min-h-[40px] px-3 rounded-lg text-sm text-[#4F3B31] hover:bg-[#FBF2E4]"
+                        >
+                          Kundli Making
+                        </Link>
+                        <Link
+                          to="/taxi-booking"
+                          className="flex items-center min-h-[40px] px-3 rounded-lg text-sm font-medium text-[#701F27] hover:bg-[#FBF2E4]"
+                        >
+                          Taxi &amp; Cab Booking
+                        </Link>
+                        <Link
+                          to="/cab-booking"
+                          className="flex items-center min-h-[40px] px-3 rounded-lg text-sm text-[#4F3B31] hover:bg-[#FBF2E4]"
+                        >
+                          Long-Distance Cab
+                        </Link>
+                        {LOCAL_TAXI_LIST.map((dest) => (
+                          <Link
+                            key={dest.serviceType}
+                            to={dest.route}
+                            className="flex items-center min-h-[38px] px-3 rounded-lg text-sm text-[#665045] hover:text-[#701F27] hover:bg-[#FBF2E4]"
+                          >
+                            {dest.title}
+                          </Link>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Mobile Accordion: Explore */}
+                <div className="border-b border-[#E8D9C3]/70 pb-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileSection((s) => (s === 'explore' ? null : 'explore'))}
+                    aria-expanded={mobileSection === 'explore'}
+                    className="w-full flex items-center justify-between min-h-[44px] px-3.5 rounded-lg text-[15px] font-medium text-[#35251D] hover:bg-[#FBF2E4] transition-colors cursor-pointer"
+                  >
+                    <span>Explore</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#665045] transition-transform ${
+                        mobileSection === 'explore' ? 'rotate-180 text-[#E87516]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {mobileSection === 'explore' && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="overflow-hidden pl-3 pr-1 pb-2 space-y-0.5"
+                      >
+                        {EXPLORE_LINKS.map((item) => (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            className="flex items-center min-h-[40px] px-3 rounded-lg text-sm text-[#4F3B31] hover:bg-[#FBF2E4]"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <NavLink
+                  to="/contact"
+                  className={({ isActive }) =>
+                    `flex items-center min-h-[44px] px-3.5 rounded-lg text-[15px] font-medium transition-colors ${
+                      isActive ? 'bg-[#701F27] text-white' : 'text-[#35251D] hover:bg-[#FBF2E4]'
+                    }`
+                  }
+                >
+                  Contact Us
+                </NavLink>
               </div>
 
-              <div className="p-5 border-t border-[#E8D9C3] bg-[#FBF2E4] space-y-2.5 shrink-0">
+              <div className="p-4 border-t border-[#E8D9C3] bg-[#FBF2E4] space-y-2.5 shrink-0">
                 <Link
                   to="/book-puja"
-                  className="w-full inline-flex items-center justify-center py-3 px-4 rounded-lg bg-[#E87516] text-white font-semibold text-sm hover:bg-[#C8600D] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg bg-[#E87516] text-white font-semibold text-sm hover:bg-[#C8600D] transition-colors"
                 >
                   Book Your Puja
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     to={isUserSignedIn ? '/user/dashboard' : '/login'}
-                    className="inline-flex items-center justify-center py-2.5 px-3 rounded-lg bg-[#701F27] text-white font-semibold text-xs hover:bg-[#54151B]"
+                    className="inline-flex items-center justify-center min-h-[42px] px-3 rounded-lg bg-[#701F27] text-white font-semibold text-xs hover:bg-[#54151B] transition-colors"
                   >
                     {isUserSignedIn ? 'My Dashboard' : 'Devotee Login'}
                   </Link>
                   <Link
                     to="/signup"
-                    className="inline-flex items-center justify-center py-2.5 px-3 rounded-lg border border-[#701F27]/30 bg-white text-[#701F27] font-semibold text-xs hover:bg-[#FFF9F0]"
+                    className="inline-flex items-center justify-center min-h-[42px] px-3 rounded-lg border border-[#701F27]/30 bg-white text-[#701F27] font-semibold text-xs hover:bg-[#FFF9F0] transition-colors"
                   >
                     Sign Up
                   </Link>
@@ -294,7 +638,7 @@ export function Header() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg border border-[#701F27]/25 bg-white text-[#701F27] font-medium text-xs hover:bg-[#FFF9F0] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-lg border border-[#701F27]/25 bg-white text-[#701F27] font-medium text-xs hover:bg-[#FFF9F0] transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   WhatsApp Enquiry

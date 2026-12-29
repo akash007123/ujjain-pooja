@@ -20,6 +20,7 @@ interface SeoProps {
   articlePublishedTime?: string | null;
   articleModifiedTime?: string | null;
   articleTags?: string[];
+  noIndex?: boolean;
   schema?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -66,6 +67,7 @@ export function Seo({
   articlePublishedTime,
   articleModifiedTime,
   articleTags,
+  noIndex = false,
   schema,
 }: SeoProps) {
   useEffect(() => {
@@ -99,6 +101,7 @@ export function Seo({
       'keywords',
       keywords && keywords.length > 0 ? keywords.join(', ') : ''
     );
+    setMetaTag('name', 'robots', noIndex ? 'noindex, nofollow' : '');
 
     // Canonical link (deduplicate)
     const canonicalNodes = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]'));
@@ -183,6 +186,7 @@ export function Seo({
     articlePublishedTime,
     articleModifiedTime,
     articleTags,
+    noIndex,
     schema,
   ]);
 

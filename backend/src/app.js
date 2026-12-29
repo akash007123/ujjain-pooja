@@ -33,6 +33,8 @@ import localTaxiRoutes from './routes/localTaxiRoutes.js';
 import adminLocalTaxiRoutes from './routes/adminLocalTaxiRoutes.js';
 import longDistanceCabRoutes from './routes/longDistanceCabRoutes.js';
 import adminLongDistanceCabRoutes from './routes/adminLongDistanceCabRoutes.js';
+import newsletterRoutes from './routes/newsletterRoutes.js';
+import adminNewsletterRoutes from './routes/adminNewsletterRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -128,11 +130,15 @@ export function createApp() {
   app.use('/api/v1/admin/taxi-bookings', adminLocalTaxiRoutes);
   app.use('/api/v1/cab-bookings', longDistanceCabRoutes);
   app.use('/api/v1/admin/cab-bookings', adminLongDistanceCabRoutes);
+  app.use('/api/v1/newsletter', newsletterRoutes);
+  app.use('/api/v1/admin/newsletter', adminNewsletterRoutes);
   // Direct /api/* aliases matching REST specification
   app.use('/api/taxi-bookings', localTaxiRoutes);
   app.use('/api/admin/taxi-bookings', adminLocalTaxiRoutes);
   app.use('/api/cab-bookings', longDistanceCabRoutes);
   app.use('/api/admin/cab-bookings', adminLongDistanceCabRoutes);
+  app.use('/api/newsletter', newsletterRoutes);
+  app.use('/api/admin/newsletter', adminNewsletterRoutes);
   app.use('/api/v1', miscRoutes);
 
   app.use(notFoundHandler);

@@ -15,6 +15,7 @@ import {
   FolderTree,
   Images,
   LayoutDashboard,
+  Mail,
   MessageSquare,
   MessageSquareText,
   Route,
@@ -64,6 +65,7 @@ export function AdminPortalLayout() {
     { label: 'Kundli Settings', to: '/admin/kundli/settings', icon: SlidersHorizontal },
     { label: 'Local Taxi Bookings', to: '/admin/taxi-bookings', icon: Car, end: true },
     { label: 'Long-Distance Cabs', to: '/admin/cab-bookings', icon: Route, end: true },
+    { label: 'Newsletter Subscribers', to: '/admin/newsletter', icon: Mail, end: true },
     { label: 'Calendar & Scheduling', to: '/admin/calendar', icon: CalendarDays },
     {
       label: 'Payments',
