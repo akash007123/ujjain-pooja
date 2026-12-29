@@ -12,6 +12,7 @@ import {
   sanitizeBlogPayload,
 } from '../services/blogService.js';
 import { recordSlugRedirect } from '../services/seoService.js';
+import { emitContentChange } from '../services/seoAutomationService.js';
 
 function getSiteBaseUrl() {
   const firstOrigin = env.allowedOrigins[0] || env.frontendUrl || '';
@@ -342,6 +343,15 @@ export const createBlog = asyncHandler(async (req, res) => {
     updatedBy: req.auth.id,
   });
 
+  emitContentChange({
+    entityType: 'BLOG',
+    entityId: String(created._id),
+    eventType: created.status === 'PUBLISHED' ? 'PUBLISHED' : 'CREATED',
+    affectedPath: `/blog/${created.slug}`,
+    summary: `Blog created (${created.status}): ${created.title}`,
+    adminId: req.auth?.id || null,
+  });
+
   res.status(201).json({
     success: true,
     message: 'Blog created successfully.',
@@ -394,6 +404,20 @@ export const updateBlog = asyncHandler(async (req, res) => {
     });
   }
 
+  emitContentChange({
+    entityType: 'BLOG',
+    entityId: String(blog._id),
+    eventType:
+      previousSlug && blog.slug && previousSlug !== blog.slug
+        ? 'SLUG_CHANGED'
+        : blog.status === 'PUBLISHED'
+          ? 'UPDATED'
+          : 'UNPUBLISHED',
+    affectedPath: `/blog/${blog.slug}`,
+    summary: `Blog updated (${blog.status}): ${blog.title}`,
+    adminId: req.auth?.id || null,
+  });
+
   res.json({
     success: true,
     message: 'Blog updated successfully.',
@@ -417,6 +441,15 @@ export const updateBlogStatus = asyncHandler(async (req, res) => {
   blog.publishedAt = resolvePublishedAt(blog, nextStatus);
   blog.updatedBy = req.auth.id;
   await blog.save();
+
+  emitContentChange({
+    entityType: 'BLOG',
+    entityId: String(blog._id),
+    eventType: nextStatus === 'PUBLISHED' ? 'PUBLISHED' : 'UNPUBLISHED',
+    affectedPath: `/blog/${blog.slug}`,
+    summary: `Blog status changed to ${nextStatus}: ${blog.title}`,
+    adminId: req.auth?.id || null,
+  });
 
   res.json({
     success: true,
@@ -463,6 +496,15 @@ export const deleteBlog = asyncHandler(async (req, res) => {
     BlogComment.deleteMany({ blogId: blog._id }),
     blog.deleteOne(),
   ]);
+
+  emitContentChange({
+    entityType: 'BLOG',
+    entityId: id,
+    eventType: 'DELETED',
+    affectedPath: `/blog/${blog.slug}`,
+    summary: `Blog deleted: ${blog.title}`,
+    adminId: req.auth?.id || null,
+  });
 
   res.json({
     success: true,

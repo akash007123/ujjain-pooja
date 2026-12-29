@@ -10,6 +10,7 @@ import {
   validateImageUrl,
   validateOptionalThumbnailUrl,
 } from '../utils/mediaUrl.js';
+import { emitContentChange } from '../services/seoAutomationService.js';
 
 function escapeRegex(value = '') {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -466,6 +467,14 @@ export const createGalleryItem = asyncHandler(async (req, res) => {
   });
 
   await created.populate('category', 'name slug isActive');
+  emitContentChange({
+    entityType: 'GALLERY',
+    entityId: String(created._id),
+    eventType: 'CREATED',
+    affectedPath: '/gallery',
+    summary: `Gallery ${mediaFields.mediaType.toLowerCase()} added.`,
+    adminId: req.auth?.id || null,
+  });
   res.status(201).json({
     success: true,
     message: `${mediaFields.mediaType === 'IMAGE' ? 'Image' : 'Video'} added to gallery.`,
@@ -495,6 +504,15 @@ export const updateGalleryItem = asyncHandler(async (req, res) => {
   await item.save();
   await item.populate('category', 'name slug isActive');
 
+  emitContentChange({
+    entityType: 'GALLERY',
+    entityId: String(item._id),
+    eventType: 'UPDATED',
+    affectedPath: '/gallery',
+    summary: 'Gallery item updated.',
+    adminId: req.auth?.id || null,
+  });
+
   res.json({
     success: true,
     message: 'Gallery item updated successfully.',
@@ -509,6 +527,15 @@ export const updateGalleryItemStatus = asyncHandler(async (req, res) => {
   item.updatedBy = req.auth.id;
   await item.save();
   await item.populate('category', 'name slug isActive');
+
+  emitContentChange({
+    entityType: 'GALLERY',
+    entityId: String(item._id),
+    eventType: item.isActive ? 'PUBLISHED' : 'UNPUBLISHED',
+    affectedPath: '/gallery',
+    summary: `Gallery item ${item.isActive ? 'activated' : 'deactivated'}.`,
+    adminId: req.auth?.id || null,
+  });
 
   res.json({
     success: true,
@@ -550,6 +577,14 @@ export const updateGalleryItemOrder = asyncHandler(async (req, res) => {
 export const deleteGalleryItem = asyncHandler(async (req, res) => {
   const item = await GalleryItem.findByIdAndDelete(req.params.id);
   if (!item) throw notFound('Gallery item not found.');
+  emitContentChange({
+    entityType: 'GALLERY',
+    entityId: String(req.params.id),
+    eventType: 'DELETED',
+    affectedPath: '/gallery',
+    summary: 'Gallery item deleted.',
+    adminId: req.auth?.id || null,
+  });
   res.json({
     success: true,
     message: 'Gallery item deleted permanently.',

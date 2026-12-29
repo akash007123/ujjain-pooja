@@ -18,6 +18,7 @@ import {
   verifyCashfreeWebhookSignature,
 } from '../services/paymentService.js';
 import { amountsMatch, isValidReturnOrigin } from '../services/paymentRules.js';
+import { emitContentChange } from '../services/seoAutomationService.js';
 import {
   canRetryKundliPayment,
   canTransitionKundliStatus,
@@ -1012,6 +1013,15 @@ export const updateAdminKundliSettings = asyncHandler(async (req, res) => {
   settings.currency = 'INR';
   settings.updatedBy = req.auth.account._id;
   await settings.save();
+
+  emitContentChange({
+    entityType: 'KUNDLI_SETTING',
+    entityId: String(settings._id),
+    eventType: 'UPDATED',
+    affectedPath: '/kundli-making',
+    summary: 'Kundli making service settings updated.',
+    adminId: req.auth?.account?._id || null,
+  });
 
   res.json({
     success: true,

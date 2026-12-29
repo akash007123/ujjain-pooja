@@ -10,6 +10,7 @@ import {
   syncPujaById,
 } from '../services/rag/knowledgeSyncService.js';
 import { recordSlugRedirect } from '../services/seoService.js';
+import { emitContentChange } from '../services/seoAutomationService.js';
 
 function parseJsonField(val, fallback) {
   if (val === undefined || val === null || val === '') return fallback;
@@ -108,6 +109,14 @@ export const createPuja = asyncHandler(async (req, res) => {
   });
 
   scheduleBackgroundSync(`puja:create:${puja._id}`, () => syncPujaById(puja._id));
+  emitContentChange({
+    entityType: 'PUJA',
+    entityId: String(puja._id),
+    eventType: 'CREATED',
+    affectedPath: `/pujas/${puja.slug}`,
+    summary: `Puja created: ${puja.name}`,
+    adminId: req.auth?.id || null,
+  });
   res.status(201).json({ success: true, data: puja.toJSON() });
 });
 
@@ -164,6 +173,14 @@ export const updatePuja = asyncHandler(async (req, res) => {
     });
   }
   scheduleBackgroundSync(`puja:update:${puja._id}`, () => syncPujaById(puja._id));
+  emitContentChange({
+    entityType: 'PUJA',
+    entityId: String(puja._id),
+    eventType: previousSlug && puja.slug && previousSlug !== puja.slug ? 'SLUG_CHANGED' : 'UPDATED',
+    affectedPath: `/pujas/${puja.slug}`,
+    summary: `Puja updated: ${puja.name}`,
+    adminId: req.auth?.id || null,
+  });
   res.json({ success: true, data: puja.toJSON() });
 });
 
@@ -171,8 +188,18 @@ export const deletePuja = asyncHandler(async (req, res) => {
   const puja = await Puja.findById(req.params.id);
   if (!puja) throw notFound('Puja not found.');
   const pujaId = puja._id.toString();
+  const pujaSlug = puja.slug;
+  const pujaName = puja.name;
   safeDeleteUpload(puja.image);
   await puja.deleteOne();
   scheduleBackgroundSync(`puja:delete:${pujaId}`, () => deleteKnowledgeDocument('PUJA', pujaId));
+  emitContentChange({
+    entityType: 'PUJA',
+    entityId: pujaId,
+    eventType: 'DELETED',
+    affectedPath: `/pujas/${pujaSlug}`,
+    summary: `Puja deleted: ${pujaName}`,
+    adminId: req.auth?.id || null,
+  });
   res.json({ success: true, message: 'Puja removed from catalog.' });
 });

@@ -156,6 +156,7 @@ export function createApp() {
   app.use('/api/v1/admin/testimonials', adminTestimonialRoutes);
   app.use('/api/v1/seo', seoRoutes);
   app.use('/api/v1/admin/seo', adminSeoRoutes);
+  app.use('/api/v1/admin/website-seo', adminSeoRoutes);
   // Direct /api/* aliases matching REST specification
   app.use('/api/taxi-bookings', localTaxiRoutes);
   app.use('/api/admin/taxi-bookings', adminLocalTaxiRoutes);
@@ -169,6 +170,7 @@ export function createApp() {
   app.use('/api/admin/testimonials', adminTestimonialRoutes);
   app.use('/api/seo', seoRoutes);
   app.use('/api/admin/seo', adminSeoRoutes);
+  app.use('/api/admin/website-seo', adminSeoRoutes);
   app.use('/api/v1', miscRoutes);
 
   app.use(notFoundHandler);

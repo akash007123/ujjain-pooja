@@ -45,6 +45,21 @@ export const updateSeoSettingsSchema = z.object({
   serviceAreas: z.array(z.string().trim().max(80)).optional(),
   robotsTxtExtra: z.string().trim().max(2000).optional(),
   llmsTxtIntro: z.string().trim().max(1000).optional(),
+  logoUrl: optionalSafeUrl,
+  defaultTitleTemplate: z.string().trim().max(140).optional(),
+  gscPropertyUrl: z.string().trim().max(300).optional(),
+  bingSiteUrl: z.string().trim().max(300).optional(),
+  automation: z
+    .object({
+      autoSyncEnabled: z.boolean().optional(),
+      autoSitemapEnabled: z.boolean().optional(),
+      autoAeoGeoEnabled: z.boolean().optional(),
+      autoSubmitOnPublish: z.boolean().optional(),
+      autoAuditEnabled: z.boolean().optional(),
+      jobBatchSize: z.number().int().min(1).max(50).optional(),
+      maxJobRetries: z.number().int().min(0).max(10).optional(),
+    })
+    .optional(),
   pageOverrides: z.array(pageOverrideSchema).optional(),
 });
 
@@ -65,4 +80,50 @@ export const createRedirectSchema = z.object({
     .max(300)
     .refine((v) => v.startsWith('/'), 'Target path must start with /.'),
   statusCode: z.union([z.literal(301), z.literal(302)]).optional().default(301),
+});
+
+export const patchWebsiteUrlSchema = z.object({
+  metaTitle: z.string().trim().max(200).optional(),
+  metaDescription: z.string().trim().max(360).optional(),
+  canonicalUrl: optionalSafeUrl,
+  includeInSitemap: z.boolean().optional(),
+  noIndex: z.boolean().optional(),
+  noFollow: z.boolean().optional(),
+  imageAlt: z.string().trim().max(300).optional(),
+  customSeoProtected: z.boolean().optional(),
+});
+
+export const indexUrlSchema = z.object({
+  urlId: z.string().trim().optional(),
+  path: z.string().trim().max(300).optional(),
+  provider: z.enum(['BING_WEBMASTER', 'GOOGLE_SEARCH_CONSOLE']).optional().default('BING_WEBMASTER'),
+  action: z.enum(['SUBMIT', 'REINDEX', 'INSPECT']).optional().default('SUBMIT'),
+});
+
+export const bulkIndexSchema = z.object({
+  urlIds: z.array(z.string().trim().min(1)).min(1).max(50),
+  provider: z.enum(['BING_WEBMASTER', 'GOOGLE_SEARCH_CONSOLE']).optional().default('BING_WEBMASTER'),
+  action: z.enum(['SUBMIT', 'REINDEX', 'INSPECT']).optional().default('SUBMIT'),
+});
+
+export const submitSitemapSchema = z.object({
+  provider: z.enum(['ALL', 'GOOGLE_SEARCH_CONSOLE', 'BING_WEBMASTER']).optional().default('ALL'),
+});
+
+export const runAuditSchema = z.object({
+  scope: z.enum(['FULL', 'SINGLE', 'SELECTED']).optional().default('FULL'),
+  targetPaths: z.array(z.string().trim().max(300)).optional().default([]),
+});
+
+export const buildSyncSchema = z.object({
+  buildVersion: z.string().trim().max(120).optional().default(''),
+  routes: z
+    .array(
+      z.object({
+        path: z.string().trim().min(1).max(240),
+        label: z.string().trim().max(120).optional().default(''),
+      })
+    )
+    .optional()
+    .default([]),
 });

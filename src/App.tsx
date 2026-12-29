@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { SeoConfigProvider } from './context/SeoConfigContext';
 import { AuthProvider } from './auth/AuthProvider';
@@ -229,7 +229,8 @@ export default function App() {
                     <Route path="newsletter" element={<AdminNewsletterSubscribersPage />} />
                     <Route path="homepage" element={<AdminHomepageSettingsPage />} />
                     <Route path="testimonials" element={<AdminTestimonialsPage />} />
-                    <Route path="seo" element={<AdminSeoPage />} />
+                    <Route path="website-seo" element={<AdminSeoPage />} />
+                    <Route path="seo" element={<Navigate to="/admin/website-seo" replace />} />
                     <Route path="calendar" element={<AdminCalendarPage />} />
                     <Route path="payments" element={<AdminPaymentsPage />} />
                     <Route path="notifications" element={<AdminNotificationsPage />} />

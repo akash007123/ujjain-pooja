@@ -10,6 +10,7 @@ import {
   scheduleBackgroundSync,
   syncCategoryById,
 } from '../services/rag/knowledgeSyncService.js';
+import { emitContentChange } from '../services/seoAutomationService.js';
 
 export const listCategories = asyncHandler(async (_req, res) => {
   const categories = await Category.find().sort({ name: 1 });
@@ -63,6 +64,14 @@ export const createCategory = asyncHandler(async (req, res) => {
   });
 
   scheduleBackgroundSync(`category:create:${category._id}`, () => syncCategoryById(category._id));
+  emitContentChange({
+    entityType: 'CATEGORY',
+    entityId: String(category._id),
+    eventType: 'CREATED',
+    affectedPath: `/puja-categories/${category.slug}`,
+    summary: `Category created: ${category.name}`,
+    adminId: req.auth?.id || null,
+  });
   res.status(201).json({ success: true, data: category.toJSON() });
 });
 
@@ -112,6 +121,15 @@ export const updateCategory = asyncHandler(async (req, res) => {
     scheduleBackgroundSync(`category:update:${category._id}`, () => syncCategoryById(category._id));
   }
 
+  emitContentChange({
+    entityType: 'CATEGORY',
+    entityId: String(category._id),
+    eventType: prevSlug !== category.slug ? 'SLUG_CHANGED' : 'UPDATED',
+    affectedPath: `/puja-categories/${category.slug}`,
+    summary: `Category updated: ${category.name}`,
+    adminId: req.auth?.id || null,
+  });
+
   res.json({ success: true, data: category.toJSON() });
 });
 
@@ -149,6 +167,15 @@ export const deleteCategory = asyncHandler(async (req, res) => {
   } else {
     scheduleBackgroundSync(`category:delete:${catId}`, () => deleteKnowledgeDocument('CATEGORY', catId));
   }
+
+  emitContentChange({
+    entityType: 'CATEGORY',
+    entityId: catId,
+    eventType: 'DELETED',
+    affectedPath: `/puja-categories/${category.slug}`,
+    summary: `Category deleted: ${category.name}`,
+    adminId: req.auth?.id || null,
+  });
 
   res.json({
     success: true,

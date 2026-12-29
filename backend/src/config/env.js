@@ -82,4 +82,15 @@ export const env = {
   chatbotDefaultContactNumber: process.env.CHATBOT_CONTACT_NUMBER || '',
   chatbotDefaultWhatsappNumber: process.env.CHATBOT_WHATSAPP_NUMBER || '',
   chatbotDefaultSupportEmail: process.env.CHATBOT_SUPPORT_EMAIL || '',
+
+  // Search Engine Indexing & Webmaster Integrations (Strictly server-side — never exposed to browser)
+  gscPropertyUrl: process.env.GSC_PROPERTY_URL || '',
+  gscAccessToken: process.env.GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN || '',
+  gscServiceAccountJson: process.env.GSC_SERVICE_ACCOUNT_JSON || '',
+  gscClientEmail: process.env.GSC_CLIENT_EMAIL || '',
+  gscPrivateKey: process.env.GSC_PRIVATE_KEY || '',
+  bingWebmasterApiKey: process.env.BING_WEBMASTER_API_KEY || '',
+  bingSiteUrl: process.env.BING_SITE_URL || '',
+  seoJobWorkerEnabled: process.env.SEO_JOB_WORKER_ENABLED !== 'false',
+  seoJobPollIntervalMs: Number(process.env.SEO_JOB_POLL_INTERVAL_MS) || 15000,
 };
