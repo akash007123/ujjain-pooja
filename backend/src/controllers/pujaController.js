@@ -1,0 +1,163 @@
+import { Puja } from '../models/Puja.js';
+import { Category } from '../models/Category.js';
+import { buildPublicUploadPath, safeDeleteUpload } from '../middleware/upload.js';
+import { badRequest, conflict, notFound } from '../utils/ApiError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { isValidSlug, slugifyText } from '../utils/slug.js';
+import {
+  deleteKnowledgeDocument,
+  scheduleBackgroundSync,
+  syncPujaById,
+} from '../services/rag/knowledgeSyncService.js';
+
+function parseJsonField(val, fallback) {
+  if (val === undefined || val === null || val === '') return fallback;
+  if (typeof val === 'object') return val;
+  try {
+    return JSON.parse(val);
+  } catch {
+    return fallback;
+  }
+}
+
+export const listPujas = asyncHandler(async (req, res) => {
+  const { query = '', category = 'all', featuredOnly, sort = 'popular', minPrice, maxPrice } = req.query;
+  const filter = {};
+
+  if (category && category !== 'all') filter.category = String(category).toLowerCase();
+  if (featuredOnly === 'true') filter.featured = true;
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.startingPrice = {};
+    if (minPrice !== undefined) filter.startingPrice.$gte = Number(minPrice);
+    if (maxPrice !== undefined) filter.startingPrice.$lte = Number(maxPrice);
+  }
+  if (String(query).trim()) {
+    const safe = String(query).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const rx = new RegExp(safe, 'i');
+    filter.$or = [{ name: rx }, { sanskritName: rx }, { shortDescription: rx }];
+  }
+
+  let sortSpec = { popularity: -1 };
+  if (sort === 'price-asc') sortSpec = { startingPrice: 1 };
+  else if (sort === 'price-desc') sortSpec = { startingPrice: -1 };
+  else if (sort === 'name-asc') sortSpec = { name: 1 };
+
+  const pujas = await Puja.find(filter).populate('categoryId', 'name slug').sort(sortSpec);
+  res.json({ success: true, data: pujas.map((p) => p.toJSON()) });
+});
+
+export const getPujaBySlug = asyncHandler(async (req, res) => {
+  const puja = await Puja.findOne({ slug: req.params.slug }).populate('categoryId', 'name slug');
+  if (!puja) throw notFound('Puja not found.');
+  res.json({ success: true, data: puja.toJSON() });
+});
+
+export const getPujaById = asyncHandler(async (req, res) => {
+  const puja = await Puja.findById(req.params.id).populate('categoryId', 'name slug');
+  if (!puja) throw notFound('Puja not found.');
+  res.json({ success: true, data: puja.toJSON() });
+});
+
+export const createPuja = asyncHandler(async (req, res) => {
+  const name = String(req.body.name || '').trim();
+  const slug = slugifyText(req.body.slug || name);
+  if (!isValidSlug(slug)) throw badRequest('Slug must use lowercase letters, numbers, and hyphens only.');
+
+  const dupSlug = await Puja.findOne({ slug });
+  if (dupSlug) throw conflict(`The slug "${slug}" is already in use by another puja.`);
+
+  const category = req.body.categoryId
+    ? await Category.findById(req.body.categoryId)
+    : await Category.findOne({ slug: String(req.body.category || '').toLowerCase() });
+  if (!category) throw badRequest('Please select a valid category.');
+
+  const basePrice = Math.max(500, Number(req.body.startingPrice) || 2100);
+  const modeConfig = parseJsonField(req.body.modeConfig, {
+    onlineEnabled: true,
+    offlineEnabled: true,
+    onlinePrice: Math.round(basePrice * 0.8),
+    offlinePrice: basePrice,
+    onlineCapacity: 15,
+    offlineCapacity: 6,
+    offlineLocation: req.body.location || 'Ujjain Temple Pavilion',
+    onlineInstructions: 'Join the video link 10 minutes before Muhurat with clean attire and sankalp details.',
+    availableTimeSlots: ['Morning', 'Afternoon', 'Evening'],
+  });
+
+  const image = req.file ? buildPublicUploadPath('pujas', req.file.filename) : String(req.body.image || '');
+
+  const puja = await Puja.create({
+    slug,
+    name,
+    sanskritName: String(req.body.sanskritName || name).trim(),
+    categoryId: category._id,
+    category: category.slug,
+    shortDescription: String(req.body.shortDescription || '').trim(),
+    intro: String(req.body.intro || req.body.shortDescription || '').trim(),
+    image,
+    imageAlt: `${name} ritual arrangement in Ujjain`,
+    startingPrice: basePrice,
+    duration: String(req.body.duration || '2–3 Hours').trim(),
+    location: String(req.body.location || 'Ujjain Temple Pavilion').trim(),
+    significance: String(req.body.significance || req.body.shortDescription || '').trim(),
+    about: parseJsonField(req.body.about, [String(req.body.shortDescription || '').trim()]),
+    packages: parseJsonField(req.body.packages, []),
+    modeConfig,
+  });
+
+  scheduleBackgroundSync(`puja:create:${puja._id}`, () => syncPujaById(puja._id));
+  res.status(201).json({ success: true, data: puja.toJSON() });
+});
+
+export const updatePuja = asyncHandler(async (req, res) => {
+  const puja = await Puja.findById(req.params.id);
+  if (!puja) throw notFound('Puja not found.');
+
+  if (req.body.slug !== undefined) {
+    const nextSlug = slugifyText(req.body.slug);
+    if (!isValidSlug(nextSlug)) throw badRequest('Slug must use lowercase letters, numbers, and hyphens only.');
+    const dup = await Puja.findOne({ _id: { $ne: puja._id }, slug: nextSlug });
+    if (dup) throw conflict(`The slug "${nextSlug}" is already in use by another puja.`);
+    puja.slug = nextSlug;
+  }
+
+  if (req.body.categoryId) {
+    const cat = await Category.findById(req.body.categoryId);
+    if (!cat) throw badRequest('Selected category does not exist.');
+    puja.categoryId = cat._id;
+    puja.category = cat.slug;
+  }
+
+  const scalarFields = ['name', 'sanskritName', 'shortDescription', 'intro', 'duration', 'location', 'significance'];
+  for (const field of scalarFields) {
+    if (req.body[field] !== undefined) puja[field] = String(req.body[field]).trim();
+  }
+  if (req.body.startingPrice !== undefined) {
+    puja.startingPrice = Math.max(500, Number(req.body.startingPrice));
+  }
+  if (req.body.modeConfig !== undefined) {
+    puja.modeConfig = parseJsonField(req.body.modeConfig, puja.modeConfig);
+  }
+  if (req.body.packages !== undefined) {
+    puja.packages = parseJsonField(req.body.packages, puja.packages);
+  }
+  if (req.file) {
+    const prev = puja.image;
+    puja.image = buildPublicUploadPath('pujas', req.file.filename);
+    safeDeleteUpload(prev);
+  }
+
+  await puja.save();
+  scheduleBackgroundSync(`puja:update:${puja._id}`, () => syncPujaById(puja._id));
+  res.json({ success: true, data: puja.toJSON() });
+});
+
+export const deletePuja = asyncHandler(async (req, res) => {
+  const puja = await Puja.findById(req.params.id);
+  if (!puja) throw notFound('Puja not found.');
+  const pujaId = puja._id.toString();
+  safeDeleteUpload(puja.image);
+  await puja.deleteOne();
+  scheduleBackgroundSync(`puja:delete:${pujaId}`, () => deleteKnowledgeDocument('PUJA', pujaId));
+  res.json({ success: true, message: 'Puja removed from catalog.' });
+});
