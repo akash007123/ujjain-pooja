@@ -11,7 +11,7 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ALL_PUJAS, POPULAR_PUJAS } from '../../data/pujas';
 import { LOCAL_TAXI_LIST } from '../../data/travelContent';
 import { SITE_CONFIG } from '../../data/images';
@@ -31,10 +31,12 @@ const EXPLORE_LINKS = [
 
 export function Header() {
   const { isAuthenticated: isUserSignedIn } = useUserAuth();
+  const prefersReducedMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<DesktopMenuKey>(null);
   const [mobileSection, setMobileSection] = useState<MobileSectionKey>('services');
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const navRef = useRef<HTMLElement>(null);
   const location = useLocation();
 
@@ -59,13 +61,33 @@ export function Header() {
     setOpenMenu(null);
   }, [location.pathname, location.search]);
 
-  // Smooth scroll elevation transition
+  // Smooth rAF-throttled scroll elevation & progress transition
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
+    let rafId: number | null = null;
+
+    const updateScrollState = () => {
+      rafId = null;
+      const y = window.scrollY;
+      setScrolled((prev) => (prev ? y > 12 : y > 24));
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const nextProgress = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+      setScrollProgress(nextProgress);
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScrollState);
+    };
+
+    updateScrollState();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [location.pathname]);
 
   // Lock background scrolling when mobile menu is open
   useEffect(() => {
@@ -116,18 +138,29 @@ export function Header() {
   };
 
   return (
+    <>
     <header
-      className={`sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-200 ${
+      data-scrolled={scrolled ? 'true' : 'false'}
+      className={`sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
         scrolled
-          ? 'bg-[#FFF9F0]/95 backdrop-blur-md border-[#E8D9C3] shadow-[0_8px_28px_-14px_rgba(53,37,29,0.24)]'
-          : 'bg-[#FFF9F0] border-[#E8D9C3]/70'
+          ? 'bg-[#FFF9F0]/90 backdrop-blur-lg border-[#D8C5A8]/85 shadow-[0_12px_32px_-16px_rgba(53,37,29,0.28)]'
+          : 'bg-[#FFF9F0] backdrop-blur-none border-[#E8D9C3]/60 shadow-none'
       }`}
     >
+      <div
+        aria-hidden="true"
+        className={`absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-[#701F27] via-[#E87516] to-[#D4A64A] pointer-events-none transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          scrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6 lg:gap-8">
         {/* Zone 1: Single clean display wordmark */}
         <Link
           to="/"
-          className="font-display text-[22px] sm:text-2xl font-bold tracking-tight text-[#701F27] whitespace-nowrap shrink-0 hover:text-[#54151B] transition-colors"
+          className={`font-display text-[22px] sm:text-2xl font-bold tracking-tight text-[#701F27] whitespace-nowrap shrink-0 hover:text-[#54151B] origin-left transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            scrolled ? 'scale-[0.94]' : 'scale-100'
+          }`}
         >
           {SITE_CONFIG.brandName}
         </Link>
@@ -380,7 +413,9 @@ export function Header() {
           </Link>
           <Link
             to="/book-puja"
-            className="hidden sm:inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm"
+            className={`hidden sm:inline-flex items-center justify-center gap-1.5 px-5 rounded-lg bg-[#E87516] hover:bg-[#C8600D] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-[background-color,padding,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              scrolled ? 'py-2 shadow-md shadow-[#E87516]/25' : 'py-2.5 shadow-sm'
+            }`}
           >
             Book Puja
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -398,32 +433,42 @@ export function Header() {
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Responsive Mobile Navigation Drawer */}
+      {/* Responsive Mobile Navigation Drawer (rendered outside sticky header so backdrop-filter never clips fixed positioning) */}
       <AnimatePresence>
         {mobileOpen && (
           <>
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              data-testid="mobile-nav-backdrop"
+              initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
+              animate={{ opacity: 1, backdropFilter: 'blur(8px)' }}
+              exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+              }
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-[#1F120C]/55 backdrop-blur-[2px] z-[70] lg:hidden"
+              className="fixed inset-0 bg-[#1F120C]/50 backdrop-blur-md z-[70] lg:hidden"
               aria-hidden="true"
             />
             <motion.aside
               id="mobile-nav-drawer"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { x: '100%', opacity: 0.94 }}
+              animate={prefersReducedMotion ? { opacity: 1 } : { x: 0, opacity: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%', opacity: 0.94 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
+              }
               role="dialog"
               aria-modal="true"
               aria-label="Mobile navigation drawer"
-              className="fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-[#FFF9F0] z-[80] shadow-2xl flex flex-col lg:hidden overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-[#FFF9F0]/98 backdrop-blur-sm border-l border-[#E8D9C3]/80 z-[80] shadow-[-16px_0_48px_-12px_rgba(31,18,12,0.32)] flex flex-col lg:hidden overflow-y-auto will-change-transform"
             >
-              <div className="h-16 px-5 border-b border-[#E8D9C3] flex items-center justify-between shrink-0 sticky top-0 bg-[#FFF9F0] z-10">
+              <div className="h-16 px-5 border-b border-[#E8D9C3] flex items-center justify-between shrink-0 sticky top-0 bg-[#FFF9F0]/95 backdrop-blur-sm z-10">
                 <Link
                   to="/"
                   className="font-display text-xl font-bold text-[#701F27]"
@@ -440,7 +485,12 @@ export function Header() {
                 </button>
               </div>
 
-              <div className="p-4 flex-1 space-y-1.5">
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="p-4 flex-1 space-y-1.5"
+              >
                 <NavLink
                   to="/"
                   end
@@ -610,7 +660,7 @@ export function Header() {
                 >
                   Contact Us
                 </NavLink>
-              </div>
+              </motion.div>
 
               <div className="p-4 border-t border-[#E8D9C3] bg-[#FBF2E4] space-y-2.5 shrink-0">
                 <Link
@@ -654,6 +704,6 @@ export function Header() {
           </>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }
