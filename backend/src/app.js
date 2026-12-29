@@ -35,6 +35,10 @@ import longDistanceCabRoutes from './routes/longDistanceCabRoutes.js';
 import adminLongDistanceCabRoutes from './routes/adminLongDistanceCabRoutes.js';
 import newsletterRoutes from './routes/newsletterRoutes.js';
 import adminNewsletterRoutes from './routes/adminNewsletterRoutes.js';
+import homepageRoutes from './routes/homepageRoutes.js';
+import adminHomepageRoutes from './routes/adminHomepageRoutes.js';
+import testimonialRoutes from './routes/testimonialRoutes.js';
+import adminTestimonialRoutes from './routes/adminTestimonialRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -132,6 +136,10 @@ export function createApp() {
   app.use('/api/v1/admin/cab-bookings', adminLongDistanceCabRoutes);
   app.use('/api/v1/newsletter', newsletterRoutes);
   app.use('/api/v1/admin/newsletter', adminNewsletterRoutes);
+  app.use('/api/v1/homepage', homepageRoutes);
+  app.use('/api/v1/admin/homepage', adminHomepageRoutes);
+  app.use('/api/v1/testimonials', testimonialRoutes);
+  app.use('/api/v1/admin/testimonials', adminTestimonialRoutes);
   // Direct /api/* aliases matching REST specification
   app.use('/api/taxi-bookings', localTaxiRoutes);
   app.use('/api/admin/taxi-bookings', adminLocalTaxiRoutes);
@@ -139,6 +147,10 @@ export function createApp() {
   app.use('/api/admin/cab-bookings', adminLongDistanceCabRoutes);
   app.use('/api/newsletter', newsletterRoutes);
   app.use('/api/admin/newsletter', adminNewsletterRoutes);
+  app.use('/api/homepage', homepageRoutes);
+  app.use('/api/admin/homepage', adminHomepageRoutes);
+  app.use('/api/testimonials', testimonialRoutes);
+  app.use('/api/admin/testimonials', adminTestimonialRoutes);
   app.use('/api/v1', miscRoutes);
 
   app.use(notFoundHandler);

@@ -85,6 +85,8 @@ import { AdminKundliSettingsPage } from './pages/Admin/AdminKundliSettingsPage';
 import { AdminLocalTaxiBookingsPage } from './pages/Admin/AdminLocalTaxiBookingsPage';
 import { AdminLongDistanceCabBookingsPage } from './pages/Admin/AdminLongDistanceCabBookingsPage';
 import { AdminNewsletterSubscribersPage } from './pages/Admin/AdminNewsletterSubscribersPage';
+import { AdminHomepageSettingsPage } from './pages/Admin/AdminHomepageSettingsPage';
+import { AdminTestimonialsPage } from './pages/Admin/AdminTestimonialsPage';
 
 export default function App() {
   return (
@@ -210,6 +212,8 @@ export default function App() {
                 <Route path="taxi-bookings" element={<AdminLocalTaxiBookingsPage />} />
                 <Route path="cab-bookings" element={<AdminLongDistanceCabBookingsPage />} />
                 <Route path="newsletter" element={<AdminNewsletterSubscribersPage />} />
+                <Route path="homepage" element={<AdminHomepageSettingsPage />} />
+                <Route path="testimonials" element={<AdminTestimonialsPage />} />
                 <Route path="calendar" element={<AdminCalendarPage />} />
                 <Route path="payments" element={<AdminPaymentsPage />} />
                 <Route path="notifications" element={<AdminNotificationsPage />} />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Flame } from 'lucide-react';
 
 interface SafeImageProps {
@@ -19,6 +19,10 @@ export function SafeImage({
   fallbackLabel,
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed || !src) {
     return (
