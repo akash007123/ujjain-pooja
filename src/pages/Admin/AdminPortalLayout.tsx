@@ -21,6 +21,7 @@ import {
   MessageSquareText,
   Quote,
   Route,
+  SearchCheck,
   Settings,
   SlidersHorizontal,
   UserCheck,
@@ -89,6 +90,7 @@ export function AdminPortalLayout() {
       icon: MessageSquareText,
       badge: pendingQueries,
     },
+    { label: 'SEO & Discovery', to: '/admin/seo', icon: SearchCheck, end: true },
     { label: 'Reports & Analytics', to: '/admin/reports', icon: BarChart3 },
     { label: 'Settings', to: '/admin/settings', icon: Settings },
   ];

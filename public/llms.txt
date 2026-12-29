@@ -1,0 +1,39 @@
+# Ujjain Puja
+
+> Ujjain Puja is a spiritual services and pilgrimage travel platform based in Ujjain, Madhya Pradesh, India, offering traditional Vedic puja booking, Janam Kundli making, local sightseeing taxi requests, and long-distance intercity cab requests.
+
+## Core Services
+- [Puja Services](https://ujjainpuja.com/pujas): Browse traditional Hindu pujas and Vedic rituals in Ujjain (online and offline options where configured).
+- [Puja Categories](https://ujjainpuja.com/puja-categories): Organized directory of Dosh Nivaran, Grah Shanti, Navgraha, Shiva, Pitru, and special anushthan rituals.
+- [Kundli Making](https://ujjainpuja.com/kundli-making): Request a personalized Janam Kundli (Vedic birth chart) using your birth date, time, and birthplace.
+- [Local Taxi Booking](https://ujjainpuja.com/taxi-booking): Local sightseeing taxi requests for Ujjain Darshan, Nalkheda Darshan, Omkareshwar Darshan, and Indore Visiting. No advance online payment is required for travel bookings.
+- [Long-Distance Cab Booking](https://ujjainpuja.com/cab-booking): One-way and return intercity cab requests between Ujjain, Indore, Nalkheda, Omkareshwar, and custom destinations.
+
+## Key Public Pages
+- [Home](https://ujjainpuja.com/): Overview of all four service lines, latest published articles, and approved testimonials.
+- [Ujjain Darshan Taxi](https://ujjainpuja.com/taxi-booking/ujjain-darshan): Local sightseeing taxi requests across Ujjain temples and ghats.
+- [Nalkheda Darshan Taxi](https://ujjainpuja.com/taxi-booking/nalkheda-darshan): Dedicated taxi requests for Maa Baglamukhi Temple, Nalkheda.
+- [Omkareshwar Darshan Taxi](https://ujjainpuja.com/taxi-booking/omkareshwar-darshan): Dedicated taxi requests for Omkareshwar Jyotirlinga darshan.
+- [Indore Visiting Taxi](https://ujjainpuja.com/taxi-booking/indore-visiting): Local sightseeing and city travel taxi requests in Indore.
+- [Blog & Spiritual Guides](https://ujjainpuja.com/blog): Educational articles on Vedic rituals, Ujjain heritage, Jyotisha, and pilgrimage preparation.
+- [Testimonials](https://ujjainpuja.com/testimonials): Approved devotee reviews and reflections.
+- [Sacred Gallery](https://ujjainpuja.com/gallery): Temple photography and ritual video showcase.
+- [About Us](https://ujjainpuja.com/about): Brand mission, background, and spiritual heritage focus in Ujjain.
+- [FAQs](https://ujjainpuja.com/faqs): Frequently asked questions about pujas, booking flow, payments, cancellations, and travel.
+- [Contact Us](https://ujjainpuja.com/contact): Enquiries and pilgrimage coordination.
+
+## Policies & Trust
+- [Privacy Policy](https://ujjainpuja.com/privacy-policy)
+- [Terms and Conditions](https://ujjainpuja.com/terms-and-conditions)
+- [Cancellation & Refund Policy](https://ujjainpuja.com/cancellation-refund-policy)
+- [Booking Policy](https://ujjainpuja.com/booking-policy)
+
+## Service Areas & Important Notes
+- Primary Location: Ujjain, Madhya Pradesh, India.
+- Travel Service Coverage: Ujjain, Indore, Nalkheda, and Omkareshwar (plus custom intercity cab routes).
+- Spiritual Observance Notice: Traditional Vedic rituals are devotional observances; specific medical, financial, marital, or personal outcomes are never guaranteed.
+- Travel Booking Policy: Taxi and cab requests are submitted online without advance payment and confirmed directly by a coordinator.
+
+## Discovery Feeds
+- [XML Sitemap](https://ujjainpuja.com/sitemap.xml)
+- [Blog RSS Feed](https://ujjainpuja.com/rss.xml)

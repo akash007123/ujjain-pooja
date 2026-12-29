@@ -16,6 +16,7 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+  siteUrl: (process.env.SITE_URL || process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, ''),
   allowedOrigins: (process.env.FRONTEND_URL || 'http://localhost:3000,http://localhost:5173')
     .split(',')
     .map((o) => o.trim())

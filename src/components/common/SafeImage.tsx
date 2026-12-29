@@ -6,6 +6,11 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  width?: number;
+  height?: number;
+  sizes?: string;
   objectPosition?: string;
   fallbackLabel?: string;
 }
@@ -15,6 +20,11 @@ export function SafeImage({
   alt,
   className = 'w-full h-full object-cover',
   loading = 'lazy',
+  decoding = 'async',
+  fetchPriority,
+  width,
+  height,
+  sizes,
   objectPosition,
   fallbackLabel,
 }: SafeImageProps) {
@@ -42,6 +52,11 @@ export function SafeImage({
       src={src}
       alt={alt}
       loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
+      width={width}
+      height={height}
+      sizes={sizes}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

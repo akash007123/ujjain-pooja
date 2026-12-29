@@ -8,6 +8,7 @@ export function NotFoundPage() {
       <Seo
         title="Page Not Found"
         description="The page you requested could not be found on Ujjain Puja."
+        noIndex
       />
       <div className="max-w-xl mx-auto px-4 py-28 text-center">
         <p className="font-display text-6xl font-bold text-[#D4A64A] tabular-nums">404</p>

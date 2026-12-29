@@ -74,6 +74,7 @@ export function HeroSection({ config }: HeroSectionProps) {
         src={bgImage}
         alt="Carved sandstone temple complex in Ujjain illuminated in warm golden light"
         loading="eager"
+        fetchPriority="high"
         className="absolute inset-0 w-full h-full object-cover object-center"
         fallbackLabel="Ujjain Puja"
       />

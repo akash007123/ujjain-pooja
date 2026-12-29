@@ -52,7 +52,7 @@ export function TaxiBookingHubPage() {
     <>
       <Seo
         title="Taxi & Cab Booking in Ujjain, Indore, Nalkheda & Omkareshwar"
-        description="Book local sightseeing taxis for Ujjain Darshan, Nalkheda, Omkareshwar, and Indore, or request long-distance intercity cabs directly with no online payment required."
+        description="Request local sightseeing taxis for Ujjain, Nalkheda, Omkareshwar, and Indore, or long-distance intercity cabs with no online advance payment."
         canonicalPath="/taxi-booking"
         ogImage={TRAVEL_IMAGES.taxiHero}
         schema={schema}

@@ -64,7 +64,7 @@ export function LongDistanceCabPage() {
     <>
       <Seo
         title="Long-Distance Cab Booking – Ujjain, Indore, Nalkheda & Omkareshwar"
-        description="Request one-way or return intercity cabs between Ujjain, Indore, Nalkheda, Omkareshwar, or custom routes. Submit online without advance payment and confirm with our coordinator."
+        description="Request one-way or return intercity cabs between Ujjain, Indore, Nalkheda, Omkareshwar, or custom routes. Submit online with no advance payment."
         canonicalPath="/cab-booking"
         ogImage={TRAVEL_IMAGES.cabHighwayHero}
         schema={schema}

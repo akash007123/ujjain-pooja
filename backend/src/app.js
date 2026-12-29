@@ -39,6 +39,14 @@ import homepageRoutes from './routes/homepageRoutes.js';
 import adminHomepageRoutes from './routes/adminHomepageRoutes.js';
 import testimonialRoutes from './routes/testimonialRoutes.js';
 import adminTestimonialRoutes from './routes/adminTestimonialRoutes.js';
+import seoRoutes from './routes/seoRoutes.js';
+import adminSeoRoutes from './routes/adminSeoRoutes.js';
+import {
+  getBlogRssXml,
+  getLlmsTxt,
+  getRobotsTxt,
+  getSitemapXml,
+} from './controllers/seoController.js';
 
 export function createApp() {
   const app = express();
@@ -100,6 +108,12 @@ export function createApp() {
   // Serve uploaded images safely
   app.use(`/${env.uploadDir}`, express.static(path.resolve(process.cwd(), env.uploadDir)));
 
+  // Root SEO & AI Discovery Endpoints (dynamic from MongoDB)
+  app.get('/sitemap.xml', getSitemapXml);
+  app.get('/robots.txt', getRobotsTxt);
+  app.get('/llms.txt', getLlmsTxt);
+  app.get('/rss.xml', getBlogRssXml);
+
   // Health check
   app.get('/api/v1/health', (_req, res) => {
     res.json({
@@ -140,6 +154,8 @@ export function createApp() {
   app.use('/api/v1/admin/homepage', adminHomepageRoutes);
   app.use('/api/v1/testimonials', testimonialRoutes);
   app.use('/api/v1/admin/testimonials', adminTestimonialRoutes);
+  app.use('/api/v1/seo', seoRoutes);
+  app.use('/api/v1/admin/seo', adminSeoRoutes);
   // Direct /api/* aliases matching REST specification
   app.use('/api/taxi-bookings', localTaxiRoutes);
   app.use('/api/admin/taxi-bookings', adminLocalTaxiRoutes);
@@ -151,6 +167,8 @@ export function createApp() {
   app.use('/api/admin/homepage', adminHomepageRoutes);
   app.use('/api/testimonials', testimonialRoutes);
   app.use('/api/admin/testimonials', adminTestimonialRoutes);
+  app.use('/api/seo', seoRoutes);
+  app.use('/api/admin/seo', adminSeoRoutes);
   app.use('/api/v1', miscRoutes);
 
   app.use(notFoundHandler);

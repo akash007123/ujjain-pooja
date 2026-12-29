@@ -9,6 +9,7 @@ import {
   scheduleBackgroundSync,
   syncPujaById,
 } from '../services/rag/knowledgeSyncService.js';
+import { recordSlugRedirect } from '../services/seoService.js';
 
 function parseJsonField(val, fallback) {
   if (val === undefined || val === null || val === '') return fallback;
@@ -95,7 +96,7 @@ export const createPuja = asyncHandler(async (req, res) => {
     shortDescription: String(req.body.shortDescription || '').trim(),
     intro: String(req.body.intro || req.body.shortDescription || '').trim(),
     image,
-    imageAlt: `${name} ritual arrangement in Ujjain`,
+    imageAlt: String(req.body.imageAlt || `${name} ritual arrangement in Ujjain`).trim(),
     startingPrice: basePrice,
     duration: String(req.body.duration || '2–3 Hours').trim(),
     location: String(req.body.location || 'Ujjain Temple Pavilion').trim(),
@@ -103,6 +104,7 @@ export const createPuja = asyncHandler(async (req, res) => {
     about: parseJsonField(req.body.about, [String(req.body.shortDescription || '').trim()]),
     packages: parseJsonField(req.body.packages, []),
     modeConfig,
+    seo: parseJsonField(req.body.seo, {}),
   });
 
   scheduleBackgroundSync(`puja:create:${puja._id}`, () => syncPujaById(puja._id));
@@ -113,6 +115,7 @@ export const updatePuja = asyncHandler(async (req, res) => {
   const puja = await Puja.findById(req.params.id);
   if (!puja) throw notFound('Puja not found.');
 
+  const previousSlug = puja.slug;
   if (req.body.slug !== undefined) {
     const nextSlug = slugifyText(req.body.slug);
     if (!isValidSlug(nextSlug)) throw badRequest('Slug must use lowercase letters, numbers, and hyphens only.');
@@ -128,7 +131,7 @@ export const updatePuja = asyncHandler(async (req, res) => {
     puja.category = cat.slug;
   }
 
-  const scalarFields = ['name', 'sanskritName', 'shortDescription', 'intro', 'duration', 'location', 'significance'];
+  const scalarFields = ['name', 'sanskritName', 'shortDescription', 'intro', 'duration', 'location', 'significance', 'imageAlt'];
   for (const field of scalarFields) {
     if (req.body[field] !== undefined) puja[field] = String(req.body[field]).trim();
   }
@@ -141,6 +144,9 @@ export const updatePuja = asyncHandler(async (req, res) => {
   if (req.body.packages !== undefined) {
     puja.packages = parseJsonField(req.body.packages, puja.packages);
   }
+  if (req.body.seo !== undefined) {
+    puja.seo = { ...(puja.seo?.toObject?.() || puja.seo || {}), ...parseJsonField(req.body.seo, {}) };
+  }
   if (req.file) {
     const prev = puja.image;
     puja.image = buildPublicUploadPath('pujas', req.file.filename);
@@ -148,6 +154,15 @@ export const updatePuja = asyncHandler(async (req, res) => {
   }
 
   await puja.save();
+  if (previousSlug && puja.slug && previousSlug !== puja.slug) {
+    await recordSlugRedirect({
+      entityType: 'PUJA',
+      oldSlug: previousSlug,
+      newSlug: puja.slug,
+      targetPath: `/pujas/${puja.slug}`,
+      adminId: req.auth?.id || null,
+    });
+  }
   scheduleBackgroundSync(`puja:update:${puja._id}`, () => syncPujaById(puja._id));
   res.json({ success: true, data: puja.toJSON() });
 });

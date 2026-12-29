@@ -42,6 +42,15 @@ export function AdminPujaFormPage() {
   const [imageName, setImageName] = useState('');
   const [formError, setFormError] = useState('');
   const [imageError, setImageError] = useState('');
+  const [imageAlt, setImageAlt] = useState(existing?.imageAlt ?? '');
+  const [seoMetaTitle, setSeoMetaTitle] = useState(existing?.seo?.metaTitle ?? '');
+  const [seoMetaDescription, setSeoMetaDescription] = useState(existing?.seo?.metaDescription ?? '');
+  const [seoFocusKeyword, setSeoFocusKeyword] = useState(existing?.seo?.focusKeyword ?? '');
+  const [seoSecondaryKeywords, setSeoSecondaryKeywords] = useState(
+    (existing?.seo?.secondaryKeywords ?? []).join(', ')
+  );
+  const [seoCanonicalUrl, setSeoCanonicalUrl] = useState(existing?.seo?.canonicalUrl ?? '');
+  const [seoNoIndex, setSeoNoIndex] = useState(Boolean(existing?.seo?.noIndex));
 
   const initialModeCfg: PujaModeConfig = existing
     ? getEffectiveModeConfig(existing)
@@ -157,6 +166,20 @@ export function AdminPujaFormPage() {
         availableTimeSlots.length > 0 ? availableTimeSlots : ['Morning', 'Afternoon', 'Evening'],
     };
 
+    const seoPayload = {
+      metaTitle: seoMetaTitle.trim(),
+      metaDescription: seoMetaDescription.trim(),
+      focusKeyword: seoFocusKeyword.trim(),
+      secondaryKeywords: seoSecondaryKeywords
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean),
+      canonicalUrl: seoCanonicalUrl.trim(),
+      noIndex: seoNoIndex,
+      schemaType: 'Service',
+    };
+    const resolvedImageAlt = imageAlt.trim() || `${cleanName} ritual arrangement in Ujjain`;
+
     if (isEdit && existing) {
       updatePuja(existing.id, {
         name: cleanName,
@@ -170,8 +193,9 @@ export function AdminPujaFormPage() {
         shortDescription: shortDescription.trim(),
         significance: significance.trim() || existing.significance,
         image: resolvedImage,
-        imageAlt: `${cleanName} ritual arrangement in Ujjain`,
+        imageAlt: resolvedImageAlt,
         modeConfig,
+        seo: seoPayload,
       });
       showToast({
         type: 'success',
@@ -189,7 +213,7 @@ export function AdminPujaFormPage() {
         shortDescription: shortDescription.trim(),
         intro: shortDescription.trim(),
         image: resolvedImage,
-        imageAlt: `${cleanName} ritual arrangement in Ujjain`,
+        imageAlt: resolvedImageAlt,
         startingPrice: priceNum,
         duration: duration.trim(),
         popularity: 75,
@@ -217,6 +241,7 @@ export function AdminPujaFormPage() {
         reviews: [],
         relatedSlugs: ['mangal-dosh-puja', 'rudrabhishek-puja'],
         modeConfig,
+        seo: seoPayload,
       };
       addPuja(created);
       showToast({
@@ -631,6 +656,113 @@ export function AdminPujaFormPage() {
                   );
                 })}
               </div>
+            </div>
+          </div>
+
+          {/* SEO & Discovery Settings */}
+          <div className="pt-4 border-t border-[#EFE6D8] space-y-4">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-[#35251D]">
+                SEO &amp; Search Visibility
+              </h2>
+              <p className="text-xs text-[#665045] mt-0.5">
+                Optional overrides. Safe defaults are automatically generated from the puja name and description if left blank.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="puja-img-alt" className="block text-xs font-medium text-[#35251D] mb-1">
+                  Image Alt Text
+                </label>
+                <input
+                  id="puja-img-alt"
+                  value={imageAlt}
+                  onChange={(e) => setImageAlt(e.target.value)}
+                  placeholder={`${name || 'Puja'} ritual arrangement in Ujjain`}
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="puja-seo-canonical" className="block text-xs font-medium text-[#35251D] mb-1">
+                  Custom Canonical URL (optional)
+                </label>
+                <input
+                  id="puja-seo-canonical"
+                  value={seoCanonicalUrl}
+                  onChange={(e) => setSeoCanonicalUrl(e.target.value)}
+                  placeholder={`/pujas/${slug || 'your-puja-slug'}`}
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="puja-seo-title" className="block text-xs font-medium text-[#35251D] mb-1">
+                  Meta Title ({seoMetaTitle.length}/65 recommended)
+                </label>
+                <input
+                  id="puja-seo-title"
+                  maxLength={160}
+                  value={seoMetaTitle}
+                  onChange={(e) => setSeoMetaTitle(e.target.value)}
+                  placeholder={`${name || 'Puja'} in Ujjain – Vidhi, Samagri & Booking`}
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="puja-seo-keyword" className="block text-xs font-medium text-[#35251D] mb-1">
+                  Focus Keyword
+                </label>
+                <input
+                  id="puja-seo-keyword"
+                  maxLength={120}
+                  value={seoFocusKeyword}
+                  onChange={(e) => setSeoFocusKeyword(e.target.value)}
+                  placeholder="e.g., Mangal Dosh Puja in Ujjain"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="puja-seo-desc" className="block text-xs font-medium text-[#35251D] mb-1">
+                Meta Description ({seoMetaDescription.length}/160 recommended)
+              </label>
+              <textarea
+                id="puja-seo-desc"
+                rows={2}
+                maxLength={320}
+                value={seoMetaDescription}
+                onChange={(e) => setSeoMetaDescription(e.target.value)}
+                placeholder="Concise summary for Google search snippets..."
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+              />
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 items-center">
+              <div>
+                <label htmlFor="puja-seo-secondary" className="block text-xs font-medium text-[#35251D] mb-1">
+                  Secondary Keywords (comma-separated)
+                </label>
+                <input
+                  id="puja-seo-secondary"
+                  value={seoSecondaryKeywords}
+                  onChange={(e) => setSeoSecondaryKeywords(e.target.value)}
+                  placeholder="ujjain vidhi, samagri, booking"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] text-sm"
+                />
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#35251D] pt-4 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={seoNoIndex}
+                  onChange={(e) => setSeoNoIndex(e.target.checked)}
+                  className="w-4 h-4 accent-[#701F27]"
+                />
+                Exclude from search indexing (noindex)
+              </label>
             </div>
           </div>
 

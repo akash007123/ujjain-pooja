@@ -34,6 +34,26 @@ const modeConfigSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const pujaSeoSchema = new mongoose.Schema(
+  {
+    metaTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    metaDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    focusKeyword: { type: String, trim: true, default: '', maxlength: 120 },
+    secondaryKeywords: { type: [String], default: [] },
+    canonicalUrl: { type: String, trim: true, default: '', maxlength: 500 },
+    ogTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    ogDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    ogImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    twitterTitle: { type: String, trim: true, default: '', maxlength: 160 },
+    twitterDescription: { type: String, trim: true, default: '', maxlength: 320 },
+    twitterImageUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+    schemaType: { type: String, trim: true, default: 'Service', maxlength: 40 },
+    noIndex: { type: Boolean, default: false },
+    noFollow: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 const pujaSchema = new mongoose.Schema(
   {
     slug: {
@@ -100,6 +120,7 @@ const pujaSchema = new mongoose.Schema(
     },
     relatedSlugs: { type: [String], default: [] },
     modeConfig: { type: modeConfigSchema, required: true },
+    seo: { type: pujaSeoSchema, default: () => ({}) },
     isActive: { type: Boolean, default: true, index: true },
   },
   {

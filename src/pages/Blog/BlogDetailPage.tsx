@@ -127,15 +127,19 @@ export function BlogDetailPage() {
     if (!post || !resolvedSeo) return undefined;
     return {
       '@context': 'https://schema.org',
-      '@type': 'Article',
+      '@type': 'BlogPosting',
       headline: post.title,
       description: resolvedSeo.metaDescription,
       image: resolvedSeo.ogImageUrl ? [resolvedSeo.ogImageUrl] : undefined,
       datePublished: post.publishedAt || post.createdAt || undefined,
       dateModified: post.updatedAt || post.publishedAt || undefined,
       author: {
-        '@type': 'Person',
+        '@type': 'Organization',
         name: post.author || 'Ujjain Puja Editorial',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Ujjain Puja',
       },
       mainEntityOfPage: {
         '@type': 'WebPage',
@@ -212,6 +216,7 @@ export function BlogDetailPage() {
           title="Article Not Found | Ujjain Puja"
           description="The requested blog article could not be found or is no longer published."
           canonicalPath={`/blog/${slug ?? ''}`}
+          noIndex
         />
         <div className="max-w-3xl mx-auto px-4 py-24 text-center">
           <p className="text-xs font-semibold text-[#701F27] uppercase tracking-wider">404 Not Found</p>
@@ -298,6 +303,9 @@ export function BlogDetailPage() {
               src={post.featuredImage}
               alt={post.featuredImageAltText || post.title}
               loading="eager"
+              fetchPriority="high"
+              width={960}
+              height={540}
               className="w-full h-full object-cover"
             />
           </div>
@@ -338,6 +346,42 @@ export function BlogDetailPage() {
             ))}
           </div>
         )}
+
+        {/* Contextual Service Links (Topic Cluster) */}
+        <div className="mt-10 rounded-2xl border border-[#E8D9C3] bg-[#FBF2E4]/70 p-6">
+          <h2 className="font-display text-lg font-semibold text-[#35251D]">
+            Explore Related Ujjain Puja Services
+          </h2>
+          <p className="text-sm text-[#665045] mt-1">
+            Plan your spiritual rituals, horoscope guidance, and pilgrimage travel directly with our team.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <Link
+              to="/pujas"
+              className="px-4 py-2 rounded-lg bg-white border border-[#E8D9C3] hover:border-[#701F27] text-xs font-semibold text-[#35251D]"
+            >
+              Browse Pujas
+            </Link>
+            <Link
+              to="/kundli-making"
+              className="px-4 py-2 rounded-lg bg-white border border-[#E8D9C3] hover:border-[#701F27] text-xs font-semibold text-[#35251D]"
+            >
+              Kundli Making
+            </Link>
+            <Link
+              to="/taxi-booking"
+              className="px-4 py-2 rounded-lg bg-white border border-[#E8D9C3] hover:border-[#701F27] text-xs font-semibold text-[#35251D]"
+            >
+              Local Taxi Booking
+            </Link>
+            <Link
+              to="/cab-booking"
+              className="px-4 py-2 rounded-lg bg-white border border-[#E8D9C3] hover:border-[#701F27] text-xs font-semibold text-[#35251D]"
+            >
+              Long-Distance Cabs
+            </Link>
+          </div>
+        </div>
 
         {/* Back Navigation */}
         <div className="mt-12 pt-6 border-t border-[#E8D9C3]">

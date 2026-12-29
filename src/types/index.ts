@@ -1,3 +1,5 @@
+import type { EntitySeoFields } from './seo';
+
 export type PujaCategorySlug = string;
 
 export interface PujaPackage {
@@ -85,6 +87,7 @@ export interface Puja {
   reviews: PujaReview[];
   relatedSlugs: string[];
   modeConfig?: PujaModeConfig;
+  seo?: EntitySeoFields;
 }
 
 export interface PujaCategory {

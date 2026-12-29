@@ -84,9 +84,9 @@ export function PujaDetailPage() {
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: puja.name,
-      description: puja.shortDescription,
+      description: puja.seo?.metaDescription || puja.shortDescription,
       areaServed: 'Ujjain, Madhya Pradesh, India',
-      provider: { '@type': 'LocalBusiness', name: 'Ujjain Puja' },
+      provider: { '@type': 'Organization', name: 'Ujjain Puja' },
       offers: {
         '@type': 'Offer',
         priceCurrency: 'INR',
@@ -108,12 +108,23 @@ export function PujaDetailPage() {
       : []),
   ];
 
+  const seoKeywords = [
+    ...(puja.seo?.focusKeyword ? [puja.seo.focusKeyword] : []),
+    ...(puja.seo?.secondaryKeywords ?? []),
+  ];
+
   return (
     <>
       <Seo
-        title={`${puja.name} in Ujjain – Vidhi, Samagri & Booking`}
-        description={puja.shortDescription}
+        title={puja.seo?.metaTitle || `${puja.name} in Ujjain – Vidhi, Samagri & Booking`}
+        rawTitle={Boolean(puja.seo?.metaTitle?.trim())}
+        description={puja.seo?.metaDescription || puja.shortDescription}
         canonicalPath={`/pujas/${puja.slug}`}
+        canonicalUrl={puja.seo?.canonicalUrl}
+        ogImage={puja.seo?.ogImageUrl || puja.image}
+        keywords={seoKeywords.length > 0 ? seoKeywords : undefined}
+        noIndex={Boolean(puja.seo?.noIndex)}
+        noFollow={Boolean(puja.seo?.noFollow)}
         schema={serviceSchema}
       />
 
@@ -166,6 +177,10 @@ export function PujaDetailPage() {
               <SafeImage
                 src={puja.image}
                 alt={puja.imageAlt}
+                loading="eager"
+                fetchPriority="high"
+                width={960}
+                height={600}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -543,6 +558,38 @@ export function PujaDetailPage() {
             </div>
           </div>
         )}
+
+        {/* Contextual Planning Links (Internal Cluster) */}
+        <div className="mt-12 rounded-2xl border border-[#E8D9C3] bg-[#FBF2E4]/70 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-[#35251D]">
+              Planning your visit or horoscope guidance?
+            </h2>
+            <p className="text-sm text-[#665045] mt-1">
+              Pair this ritual with a personalized Janam Kundli or arrange local Ujjain darshan taxi travel.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link
+              to="/kundli-making"
+              className="px-4 py-2 rounded-lg bg-white border border-[#E8D9C3] hover:border-[#701F27] text-xs font-semibold text-[#35251D]"
+            >
+              Kundli Making
+            </Link>
+            <Link
+              to="/taxi-booking/ujjain-darshan"
+              className="px-4 py-2 rounded-lg bg-white border border-[#E8D9C3] hover:border-[#701F27] text-xs font-semibold text-[#35251D]"
+            >
+              Ujjain Darshan Taxi
+            </Link>
+            <Link
+              to="/cab-booking"
+              className="px-4 py-2 rounded-lg bg-white border border-[#E8D9C3] hover:border-[#701F27] text-xs font-semibold text-[#35251D]"
+            >
+              Intercity Cab Booking
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* Mobile Sticky Bottom Booking CTA (height ~60px) */}

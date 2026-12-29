@@ -11,6 +11,7 @@ import {
   resolvePublishedAt,
   sanitizeBlogPayload,
 } from '../services/blogService.js';
+import { recordSlugRedirect } from '../services/seoService.js';
 
 function getSiteBaseUrl() {
   const firstOrigin = env.allowedOrigins[0] || env.frontendUrl || '';
@@ -366,6 +367,7 @@ export const updateBlog = asyncHandler(async (req, res) => {
     throw badRequest(err.message, 'VALIDATION_ERROR');
   }
 
+  const previousSlug = blog.slug;
   if (sanitized.slug !== blog.slug) {
     const duplicate = await Blog.findOne({ slug: sanitized.slug, _id: { $ne: blog._id } }).select('_id');
     if (duplicate) {
@@ -381,6 +383,16 @@ export const updateBlog = asyncHandler(async (req, res) => {
   });
 
   await blog.save();
+
+  if (previousSlug && blog.slug && previousSlug !== blog.slug) {
+    await recordSlugRedirect({
+      entityType: 'BLOG',
+      oldSlug: previousSlug,
+      newSlug: blog.slug,
+      targetPath: `/blog/${blog.slug}`,
+      adminId: req.auth?.id || null,
+    });
+  }
 
   res.json({
     success: true,

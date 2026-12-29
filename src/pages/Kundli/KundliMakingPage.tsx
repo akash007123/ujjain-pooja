@@ -298,9 +298,9 @@ export function KundliMakingPage() {
   return (
     <>
       <Seo
-        title="Online Kundli Making – Personalized Janam Kundli | Poojan"
+        title="Online Kundli Making – Personalized Janam Kundli | Ujjain Puja"
         rawTitle
-        description={`Request your personalized Janam Kundli online with Poojan. Submit your birth details, make a secure ${priceDisplay} payment, and track your Kundli request online.`}
+        description={`Request your personalized Janam Kundli online with Ujjain Puja. Submit your birth details, make a secure ${priceDisplay} payment, and track your request online.`}
         canonicalPath="/kundli-making"
         ogImage={`${window.location.origin}${KUNDLI_IMAGES.heroBanner}`}
         keywords={[
